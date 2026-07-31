@@ -198,6 +198,22 @@ main {
   pointer-events: none;
 }
 .solvedflag.on { opacity: 1; }
+/* a case that hands you to another case has not "solved" anything, so it gets
+   the accent colour rather than the green, and you can click it to follow on */
+.solvedflag.chain { background: #10243a; border-color: var(--accent); color: var(--accent); }
+.solvedflag.on.chain { pointer-events: auto; cursor: pointer; }
+.solvedflag.on.chain:hover { background: #17324f; }
+
+.chainbtn {
+  display: block; width: 100%; margin-top: 9px; text-align: left;
+  padding: 8px 10px; border: 1px solid var(--accent-dim); border-radius: 8px;
+  background: #10243a; color: var(--accent); font-size: 13px; font-weight: 550;
+}
+.chainbtn:hover { background: #17324f; border-color: var(--accent); }
+.chainbtn span {
+  display: block; font-size: 10.5px; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--ink-faint); font-weight: 400; margin-bottom: 1px;
+}
 
 /* ---------------- narration + timeline ---------------- */
 

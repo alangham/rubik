@@ -348,6 +348,26 @@
 
   let view, net, mini, miniCube;
 
+  /* What to say when the case finishes. Most cases end solved; the ones that
+     are a single general step end by handing you to another case. */
+  function doneInfo(cs) {
+    if (cs.leadsTo) {
+      const t = Content.findCase(cs.leadsTo);
+      return { text: 'now it\'s: ' + t.cs.title + '  →', go: cs.leadsTo };
+    }
+    if (cs.doneText) return { text: cs.doneText + ' ✓', go: null };
+    return { text: stage().n <= 3 ? 'piece is home ✓' : 'stage complete ✓', go: null };
+  }
+
+  function goToRef(ref) {
+    const t = Content.findCase(ref);
+    if (!t) return;
+    S.rowIx = Content.rows.indexOf(t.row);
+    S.stageIx = t.row.stages.indexOf(t.stage);
+    S.caseIx = t.stage.cases.indexOf(t.cs);
+    loadCase();
+  }
+
   function loadCase(keepView) {
     S.gen++;
     S.playing = false;
@@ -356,10 +376,13 @@
     S.chunks = [];
     let at = 0;
     for (const ch of cs.chunks) { S.chunks.push({ ...ch, from: at, to: at + ch.n }); at += ch.n; }
-    S.base = new CC.Cube().apply(CC.invert(cs.alg));
+    /* the start position comes from setupFrom, which is longer than `alg` for
+       cases that deliberately stop partway and hand you to another case */
+    S.base = new CC.Cube().apply(CC.invert(Content.setupOf(cs)));
     S.cube = S.base.clone();
     S.idx = 0;
     S.loopA = null; S.loopB = null;
+    S.done = doneInfo(cs);
     S.mask = buildMask(st, cs, S.base);
     view.setMask(maskFn());
     view.setState(S.cube);
@@ -547,8 +570,11 @@
     $('#prevmove').disabled = S.idx === 0;
     $('#nextmove').disabled = S.idx === S.moves.length;
     const flag = $('#solvedflag');
-    flag.textContent = stage().n <= 3 ? 'piece is home ✓' : 'stage complete ✓';
+    flag.textContent = S.done.text;
     flag.classList.toggle('on', S.idx === S.moves.length);
+    flag.classList.toggle('chain', !!S.done.go);
+    flag.onclick = S.done.go ? () => goToRef(S.done.go) : null;
+    flag.title = S.done.go ? 'Go to that case' : '';
     net.update(S.cube, maskFn());
   }
 
@@ -558,8 +584,16 @@
     host.innerHTML = '';
     host.appendChild(Object.assign(el('p'), { innerHTML: '<b>Goal.</b> ' + st.goal }));
     host.appendChild(Object.assign(el('p'), { innerHTML: '<b>The idea.</b> ' + st.idea }));
-    const alg = el('div', 'algline', cs.alg);
-    host.appendChild(alg);
+    host.appendChild(el('div', 'algline', cs.alg));
+    /* a permanent way through the chain — the flag over the cube says the same
+       thing, but only for as long as the finished position is on screen */
+    if (S.done.go) {
+      const t = Content.findCase(S.done.go);
+      const b = el('button', 'chainbtn');
+      b.innerHTML = '<span>continue with</span>' + t.cs.title + ' &rarr;';
+      b.onclick = () => goToRef(S.done.go);
+      host.appendChild(b);
+    }
   }
 
   function renderAll() {
