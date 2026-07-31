@@ -1,0 +1,461 @@
+:root {
+  --bg: #10141b;
+  --panel: #171d27;
+  --panel-2: #1e2633;
+  --line: #2b3546;
+  --ink: #e8edf5;
+  --ink-dim: #93a1b5;
+  --ink-faint: #64748b;
+  --accent: #59b0ff;
+  --accent-dim: #2b4a68;
+  --good: #37d399;
+  --warn: #ffd400;
+  --radius: 10px;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, "Segoe UI", Inter, Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2, h3, h4 { margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+
+/* ---------------- shell ---------------- */
+
+#app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  max-height: 100%;
+  min-width: 0;
+}
+/* Grid items default to min-width:auto, so the header's and main's min-content
+   width props the whole page open and narrow screens scroll sideways. */
+#app > * { min-width: 0; }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  flex-wrap: wrap;
+}
+
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand h1 { font-size: 16px; }
+.brand span { font-size: 12px; color: var(--ink-faint); }
+
+.rowtabs { display: flex; gap: 6px; }
+.rowtab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink-dim);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.rowtab:hover { border-color: #3d4b62; color: var(--ink); }
+.rowtab[aria-selected="true"] { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+.rowtab .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px #0006 inset; }
+
+.spacer { flex: 1 1 auto; }
+
+.toggles { display: flex; gap: 6px; flex-wrap: wrap; }
+.tbtn {
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+.tbtn:hover { border-color: #3d4b62; color: var(--ink); }
+.tbtn[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+
+/* ---------------- body layout ---------------- */
+
+main {
+  display: grid;
+  grid-template-columns: 258px minmax(0, 1fr) 320px;
+  gap: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.col { min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.col::-webkit-scrollbar { width: 10px; }
+.col::-webkit-scrollbar-thumb { background: #2b3546; border-radius: 6px; border: 3px solid var(--bg); }
+
+#sidebar { border-right: 1px solid var(--line); background: var(--panel); padding: 14px; }
+#info { border-left: 1px solid var(--line); background: var(--panel); padding: 14px; }
+
+.rowblurb {
+  font-size: 12.5px; color: var(--ink-dim);
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 10px 11px; margin-bottom: 14px;
+}
+
+.stage { margin-bottom: 14px; }
+.stage > h3 {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--ink-faint); margin-bottom: 7px;
+}
+.stage > h3 .num {
+  display: grid; place-items: center;
+  width: 19px; height: 19px; border-radius: 5px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  font-size: 11px; color: var(--ink-dim); font-variant-numeric: tabular-nums;
+}
+
+.caselist { display: flex; flex-direction: column; gap: 4px; }
+.case {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; text-align: left;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--ink-dim);
+}
+.case:hover { background: var(--panel-2); color: var(--ink); }
+.case[aria-current="true"] {
+  background: var(--accent-dim); border-color: var(--accent);
+  color: #fff; font-weight: 550;
+}
+.case .len {
+  margin-left: auto; font-family: var(--mono); font-size: 11px;
+  color: var(--ink-faint); font-variant-numeric: tabular-nums;
+  white-space: nowrap; flex: none;
+}
+.case[aria-current="true"] .len { color: #cfe6ff; }
+
+/* ---------------- stage / canvas ---------------- */
+
+#stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: 0;
+  min-width: 0;      /* without this the grid item refuses to shrink and the
+                        case text, timeline and controls run off the right */
+  overflow: hidden;
+}
+
+.casehead { padding: 13px 20px 10px; border-bottom: 1px solid var(--line); }
+.casehead h2 { font-size: 17px; margin-bottom: 3px; }
+.casehead .when { font-size: 13.5px; color: var(--ink-dim); }
+.casehead .when b { color: var(--ink); font-weight: 600; }
+
+#viewwrap { position: relative; min-height: 0; }
+/* absolutely positioned so the canvas fills the box however its height was
+   worked out — a percentage height collapses to 0 in the stacked layout */
+#view { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#view:active { cursor: grabbing; }
+
+.viewbtns {
+  position: absolute; top: 12px; right: 12px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.viewbtns button {
+  padding: 4px 9px; font-size: 11.5px;
+  background: #0e131bcc; border: 1px solid var(--line);
+  border-radius: 6px; color: var(--ink-dim); backdrop-filter: blur(6px);
+}
+.viewbtns button:hover { color: var(--ink); border-color: #3d4b62; }
+
+.viewhint {
+  position: absolute; left: 14px; bottom: 12px;
+  font-size: 11.5px; color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.solvedflag {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  padding: 5px 14px; border-radius: 999px;
+  background: #0d2f22; border: 1px solid #1f7a56; color: var(--good);
+  font-size: 12.5px; font-weight: 600;
+  opacity: 0; transition: opacity .25s;
+  pointer-events: none;
+}
+.solvedflag.on { opacity: 1; }
+
+/* ---------------- narration + timeline ---------------- */
+
+#narration {
+  padding: 11px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--panel-2);
+  min-height: 74px;
+}
+#narration .chunklabel {
+  font-family: var(--mono); font-size: 12px; color: var(--accent);
+  letter-spacing: .02em; margin-bottom: 3px;
+}
+#narration .chunktext { font-size: 14px; color: var(--ink); }
+#narration .chunktext.tip { color: var(--warn); }
+
+#transport {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  padding: 10px 20px 13px;
+}
+
+.timeline {
+  display: flex; gap: 12px; overflow-x: auto; padding-bottom: 7px; margin-bottom: 9px;
+}
+.timeline::-webkit-scrollbar { height: 7px; }
+.timeline::-webkit-scrollbar-thumb { background: #2b3546; border-radius: 4px; }
+
+.chunk { flex: none; }
+.chunk .clab {
+  font-size: 10.5px; color: var(--ink-faint); margin-bottom: 4px;
+  text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+  max-width: 260px; overflow: hidden; text-overflow: ellipsis;
+}
+.chunk.active .clab { color: var(--accent); }
+.chunk .cmoves { display: flex; gap: 3px; }
+
+.mv {
+  min-width: 32px; padding: 5px 6px;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel-2);
+  font-family: var(--mono); font-size: 12.5px; text-align: center;
+  color: var(--ink-dim);
+  transition: background .12s, color .12s, border-color .12s;
+}
+.mv:hover { border-color: #4a5b76; color: var(--ink); }
+.mv.done { color: var(--ink); background: #223042; border-color: #33455c; }
+.mv.current { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 700; }
+.mv.inloop { box-shadow: inset 0 -2px 0 var(--warn); }
+
+.controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ctl {
+  display: grid; place-items: center;
+  min-width: 34px; height: 32px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel-2); color: var(--ink-dim);
+  font-size: 13px;
+}
+.ctl:hover { color: var(--ink); border-color: #4a5b76; }
+.ctl.primary { background: var(--accent); border-color: var(--accent); color: #06121f; font-weight: 700; min-width: 78px; }
+.ctl.primary:hover { background: #77c0ff; }
+.ctl[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+.ctl:disabled { opacity: .4; cursor: default; }
+
+.speed { display: flex; align-items: center; gap: 8px; margin-left: 4px; }
+.speed label { font-size: 12px; color: var(--ink-faint); }
+.speed input { width: 122px; accent-color: var(--accent); }
+.speed .val { font-family: var(--mono); font-size: 12px; color: var(--ink-dim); width: 38px; }
+
+.counter {
+  margin-left: auto; font-family: var(--mono); font-size: 12px;
+  color: var(--ink-faint); font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- info panel ---------------- */
+
+#info h4 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .07em;
+  color: var(--ink-faint); margin: 0 0 7px;
+}
+.card {
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 11px 12px; margin-bottom: 13px;
+}
+.card p { margin: 0 0 8px; font-size: 13px; color: var(--ink-dim); }
+.card p:last-child { margin-bottom: 0; }
+.card p b { color: var(--ink); }
+.card .algline {
+  font-family: var(--mono); font-size: 13px; color: var(--ink);
+  background: #0e131b; border: 1px solid var(--line);
+  border-radius: 7px; padding: 7px 9px; margin-top: 8px;
+  word-break: break-word; line-height: 1.7;
+}
+
+/* 2D net */
+.net {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 2px;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+.net i {
+  border-radius: 2.5px;
+  box-shadow: inset 0 0 0 1px #0006;
+  transition: background .18s;
+}
+.net i.focus { box-shadow: inset 0 0 0 1px #0008, 0 0 0 2px var(--ink); z-index: 1; }
+.netlabels { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-faint); margin-top: 6px; }
+
+/* legend */
+#legend { display: none; }
+#legend.on { display: block; }
+.legendgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 5px; }
+.nbtn {
+  padding: 6px 4px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--panel-2); font-family: var(--mono); font-size: 13px;
+  color: var(--ink-dim);
+}
+.nbtn:hover { border-color: #4a5b76; color: var(--ink); }
+.nbtn[aria-pressed="true"] { background: var(--accent-dim); border-color: var(--accent); color: #fff; }
+#minicanvas { display: block; width: 100%; height: 150px; touch-action: none; }
+.legendtext { font-size: 12.5px; color: var(--ink-dim); min-height: 34px; margin-top: 4px; }
+.legendtext b { color: var(--ink); }
+
+/* cheat sheet */
+#cheat { position: fixed; inset: 0; background: #060911e6; z-index: 50; display: none; padding: 28px; overflow-y: auto; }
+#cheat.on { display: block; }
+.sheet { max-width: 860px; margin: 0 auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px 26px; }
+.sheet h2 { font-size: 18px; margin-bottom: 4px; }
+.sheet > p { color: var(--ink-dim); font-size: 13px; margin: 0 0 18px; }
+.sheetrow { display: grid; grid-template-columns: 26px 1fr 250px; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.sheetrow .n { font-family: var(--mono); color: var(--ink-faint); font-size: 12px; }
+.sheetrow .t { font-size: 13.5px; }
+.sheetrow .t small { display: block; color: var(--ink-faint); font-size: 12px; }
+.sheetrow .a { font-family: var(--mono); font-size: 12.5px; color: var(--accent); text-align: right; }
+.sheetclose { position: absolute; top: 22px; right: 26px; }
+
+@media (max-width: 1180px) {
+  main { grid-template-columns: 216px minmax(0, 1fr) 280px; }
+}
+
+/* ---------- tablet and below: one column, page scrolls ---------- */
+@media (max-width: 960px) {
+  /* stop constraining everything to the viewport and just let the page scroll,
+     otherwise the grid squashes the auto rows and the panels overlap */
+  html, body { height: auto; }
+  #app { height: auto; }
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    overflow: visible;
+    height: auto;
+  }
+  .col { overflow: visible; }
+  main > * { min-width: 0; }
+  #stage { order: 1; overflow: visible; grid-template-rows: auto auto auto auto; }
+  #sidebar { order: 2; border: none; border-top: 1px solid var(--line); }
+  #info { order: 3; border: none; border-top: 1px solid var(--line); }
+  #viewwrap { height: 64vw; max-height: 440px; }
+  .controls { gap: 6px; }
+  .timeline { max-width: 100%; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 620px) {
+  body { font-size: 14px; }
+
+  header {
+    gap: 9px 12px;
+    padding: calc(9px + env(safe-area-inset-top)) 12px 9px;
+  }
+  .brand { width: 100%; }
+  .brand h1 { font-size: 15px; }
+  .brand span { display: none; }
+  .spacer { display: none; }
+
+  /* both button strips scroll sideways instead of wrapping into tall blocks */
+  .rowtabs, .toggles {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .rowtabs::-webkit-scrollbar, .toggles::-webkit-scrollbar { display: none; }
+  .rowtab, .tbtn { flex: none; white-space: nowrap; }
+  .rowtab { padding: 5px 11px; font-size: 12.5px; }
+
+  /* the case list becomes a horizontal picker directly above the cube */
+  #sidebar {
+    order: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 16px;
+    overflow-x: auto;
+    padding: 9px 12px;
+    border-top: none;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  #sidebar::-webkit-scrollbar { display: none; }
+  .rowblurb { display: none; }
+  .stage { margin: 0; flex: none; }
+  .stage > h3 { margin-bottom: 5px; font-size: 10px; }
+  .caselist { flex-direction: row; gap: 5px; }
+  .case {
+    width: auto; flex: none; white-space: nowrap;
+    padding: 6px 10px; border-color: var(--line); background: var(--panel-2);
+  }
+  .case .len { display: none; }
+
+  .casehead { padding: 10px 14px 8px; }
+  .casehead h2 { font-size: 15px; }
+  .casehead .when { font-size: 12.5px; }
+
+  #viewwrap { height: min(46vh, 330px); min-height: 230px; }
+  .viewhint { display: none; }                 /* no room, and there is a hint in Keys */
+  .viewbtns {
+    flex-direction: row; flex-wrap: wrap; justify-content: flex-end;
+    top: auto; bottom: 8px; right: 8px; left: 8px; gap: 4px;
+  }
+  .viewbtns button { padding: 4px 8px; font-size: 11px; }
+
+  #narration { padding: 9px 14px; min-height: 0; }
+  #narration .chunktext { font-size: 13px; }
+
+  /* Read the instruction, watch the cube, reach the controls: keeping those
+     three adjacent means one scroll position shows the whole working unit.
+     (A sticky transport was tried first — it sat on top of the narration.) */
+  .casehead { order: 0; }
+  #narration { order: 1; border-top: none; border-bottom: 1px solid var(--line); }
+  #viewwrap { order: 2; }
+  #transport { order: 3; padding: 8px 12px calc(9px + env(safe-area-inset-bottom)); }
+  .timeline { gap: 10px; margin-bottom: 7px; padding-bottom: 5px; }
+  .chunk .clab { max-width: 150px; }
+  .controls { gap: 5px; }
+  .ctl { height: 34px; min-width: 36px; padding: 0 9px; font-size: 12.5px; }
+  .ctl.primary { min-width: 82px; }
+  /* Chrome gives input[type=range] a UA intrinsic width that survives
+     min-width:0, so size it explicitly rather than with flex — otherwise the
+     speed group hogs the row and pushes the loop buttons onto a third line */
+  .speed { flex: none; margin: 0; gap: 6px; }
+  .speed label { display: none; }
+  .speed input { width: 92px; flex: none; min-width: 0; }
+  .speed .val { width: 30px; font-size: 11.5px; }
+
+  /* the case strip at the top and the highlighted chip in the timeline already
+     say which case and which move you are on, so drop the duplicates and keep
+     the controls to two rows */
+  .counter, #prevcase, #nextcase { display: none; }
+  #clearAB { min-width: 34px; padding: 0 8px; }
+
+  #info { padding: 12px; }
+  .net { max-width: 320px; margin: 0 auto; }
+
+  #cheat { padding: 12px; }
+  .sheet { padding: 16px 14px; }
+  .sheetclose { top: 14px; right: 16px; }
+  .sheetrow { grid-template-columns: 22px 1fr; gap: 4px 10px; }
+  .sheetrow .a { grid-column: 2; text-align: left; color: var(--accent); }
+}
