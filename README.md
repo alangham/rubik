@@ -30,6 +30,13 @@ no confusing mid-solve flip.
 
 - **Pick any row, stage and case** from the left, and replay it as many times as you like.
 - **Speed control**, 0.25× to 3×.
+- **Rewinds itself.** When a case finishes it holds on the solved cube for a beat, then returns
+  to the start, so Play is always ready to go again. Touch anything during that beat and it stays
+  put.
+- **The camera returns to the reading angle** whenever you press Play or go back to the start.
+  You can spin the cube freely to look around, but a spun cube makes the notation lie — an `F`
+  turn looks exactly like an `R` once the front face is on the right — so playback always starts
+  from the angle the instructions are written for.
 - **Step through move by move** with `←` / `→`, or click any move in the timeline to jump there.
 - **Moves are grouped into chunks** with a label and a plain-English "why" for each — the
   narration under the cube changes as you go.

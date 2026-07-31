@@ -1654,8 +1654,16 @@ main {
     seek(S.idx - 1);
   }
 
+  /* Point the camera back at the angle the case is meant to be read from.
+     Without this, a cube the user has spun round makes the notation lie: an
+     F turn looks exactly like an R if the front face is now on the right.
+     Zoom is left alone — that is a deliberate choice the user made. */
+  function resetView() { view.lookAtPreset(row().view); }
+
   async function play() {
     if (S.playing) return;
+    if (S.idx >= S.moves.length) seek(0);   // finished: replay rather than stall
+    resetView();
     S.playing = true;
     const gen = ++S.gen;
     renderPlayback();
@@ -1666,7 +1674,12 @@ main {
         if (S.loop) { await sleep(420 / S.speed); if (gen !== S.gen) return; seek(a); S.gen = gen; continue; }
         S.playing = false;
         renderPlayback();
-        if (S.autoNext) { await sleep(1300); if (gen === S.gen) gotoNextCase(); }
+        if (S.autoNext) { await sleep(1300); if (gen === S.gen) gotoNextCase(); return; }
+        // hold on the finished cube long enough to register, then rewind so
+        // Play is immediately ready to go again. Any click meanwhile bumps
+        // S.gen and cancels the rewind.
+        await sleep(1200);
+        if (gen === S.gen) { resetView(); seek(0); }
         return;
       }
       const ok = await stepForward();
@@ -1888,7 +1901,7 @@ main {
     $('#playbtn').onclick = toggle;
     $('#nextmove').onclick = () => { pause(); stepForward(); };
     $('#prevmove').onclick = () => { pause(); stepBack(); };
-    $('#restart').onclick = () => { pause(); seek(0); };
+    $('#restart').onclick = () => { pause(); resetView(); seek(0); };
     $('#toend').onclick = () => { pause(); seek(S.moves.length); };
     $('#nextcase').onclick = () => gotoNextCase();
     $('#prevcase').onclick = () => gotoPrevCase();
@@ -1940,7 +1953,7 @@ main {
       if (e.key === ' ') { e.preventDefault(); toggle(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); pause(); stepForward(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); pause(); stepBack(); }
-      else if (k === 'r') { pause(); seek(0); }
+      else if (k === 'r') { pause(); resetView(); seek(0); }
       else if (k === 'm') $('#hlbtn').click();
       else if (k === 'n') $('#legendbtn').click();
       else if (k === 'j') gotoPrevCase();
