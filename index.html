@@ -156,12 +156,16 @@ main {
 
 #stage {
   display: grid;
+  /* minmax(0,1fr), NOT the implicit `auto`: an auto column sizes to its items'
+     max-content, so a 27-move timeline would stretch this column — and the
+     cube, case text and everything else in it — to ~1000px wide. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   min-height: 0;
-  min-width: 0;      /* without this the grid item refuses to shrink and the
-                        case text, timeline and controls run off the right */
+  min-width: 0;
   overflow: hidden;
 }
+#stage > * { min-width: 0; }
 
 .casehead { padding: 13px 20px 10px; border-bottom: 1px solid var(--line); }
 .casehead h2 { font-size: 17px; margin-bottom: 3px; }
@@ -229,9 +233,11 @@ main {
 .timeline::-webkit-scrollbar-thumb { background: #2b3546; border-radius: 4px; }
 
 .chunk { flex: none; }
+/* deliberately NOT uppercased: these labels carry move notation, where case is
+   meaningful (R is a face turn, r is a wide turn) and "x2" must not become "X2" */
 .chunk .clab {
   font-size: 10.5px; color: var(--ink-faint); margin-bottom: 4px;
-  text-transform: uppercase; letter-spacing: .06em; white-space: nowrap;
+  letter-spacing: .04em; white-space: nowrap;
   max-width: 260px; overflow: hidden; text-overflow: ellipsis;
 }
 .chunk.active .clab { color: var(--accent); }
@@ -437,8 +443,13 @@ main {
   #narration { order: 1; border-top: none; border-bottom: 1px solid var(--line); }
   #viewwrap { order: 2; }
   #transport { order: 3; padding: 8px 12px calc(9px + env(safe-area-inset-bottom)); }
-  .timeline { gap: 10px; margin-bottom: 7px; padding-bottom: 5px; }
-  .chunk .clab { max-width: 150px; }
+  /* long sequences (the dot is 19 moves, the corner twists 27) wrap onto
+     several lines rather than hiding down a sideways scroll */
+  .timeline { flex-wrap: wrap; overflow-x: visible; gap: 8px 12px; margin-bottom: 8px; padding-bottom: 0; }
+  .chunk { min-width: 0; max-width: 100%; }
+  .chunk .clab { max-width: 100%; white-space: normal; overflow: visible; margin-bottom: 3px; }
+  .chunk .cmoves { flex-wrap: wrap; gap: 3px; }
+  .mv { min-width: 30px; padding: 4px 5px; font-size: 12px; }
   .controls { gap: 5px; }
   .ctl { height: 34px; min-width: 36px; padding: 0 9px; font-size: 12.5px; }
   .ctl.primary { min-width: 82px; }

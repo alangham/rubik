@@ -12,6 +12,6 @@ const out = read('src/index.html')
   .replace('/*__CONTENT__*/', () => safe(read('src/content.js')))
   .replace('/*__APP__*/', () => safe(read('src/app.js')));
 
-const dest = path.join(__dirname, 'rubiks-tutorial.html');
+const dest = path.join(__dirname, 'index.html');
 fs.writeFileSync(dest, out, 'utf8');
 console.log('built ' + dest + '  (' + (out.length / 1024).toFixed(0) + ' KB)');

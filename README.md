@@ -3,7 +3,7 @@
 An interactive 3D tutorial that teaches the beginner layer-by-layer method, one row at a time.
 Built for people who would rather scrub, step and loop than watch a video.
 
-**Open [`rubiks-tutorial.html`](rubiks-tutorial.html) in any browser.** One file, no server,
+**Open [`index.html`](index.html) in any browser.** One file, no server,
 no internet, no install — Three.js is inlined.
 
 ## What it teaches
@@ -56,6 +56,8 @@ The layout reflows at 620px and works down to 320px wide:
 - The instruction moves **above** the cube, so instruction → cube → controls sit together as one
   block that fits on screen at once.
 - **Pinch to zoom, drag to spin.**
+- The move timeline **wraps onto several lines** instead of scrolling sideways, so a 27-move
+  sequence is visible all at once. (On desktop, where there is room, it still scrolls.)
 - The redundant controls (move counter, previous/next case buttons) are dropped — the case strip
   and the highlighted move chip already say where you are — which keeps the controls to two rows.
 
@@ -80,13 +82,14 @@ src/app.js          Three.js viewer, playback engine, UI
 src/styles.css      styling
 src/index.html      template with injection markers
 lib/three.min.js    Three.js r149 UMD build, inlined at build time
-build.js            bundles the above into rubiks-tutorial.html
+build.js            bundles the above into index.html
 tools/smoke.js      cube-engine tests (group relations, move geometry)
 tools/verify.js     checks all 20 cases: chunk arithmetic, solvability, layer integrity
 tools/analyze.js    inspects what an algorithm does
 tools/search.js     searches for algorithm variants matching a given case
 tools/cases.js      per-case report used while writing the descriptions
 tools/mobile-preview.html   the built page side by side at 375px and 320px
+tools/serve.js      static server for previewing (node tools/serve.js, then localhost:5177)
 ```
 
 ## Rebuilding
