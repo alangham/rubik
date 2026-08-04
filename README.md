@@ -23,11 +23,18 @@ Seven stages, grouped into the three rows you build:
 Twenty cases in total. Each one is a drill: the cube starts in exactly the position the case
 describes, and pressing play does what the case says.
 
-Most cases finish the job. Six of them deliberately do not — a piece stuck in its slot the wrong
-way round does not need its own long algorithm, it needs one general "get it out" step, after
-which you are in an ordinary case you already know. Those cases play the general step and then
-hand you on, with a **continue with →** link. The verifier checks that they land *exactly* on
-that other case's start position, so the chain is real rather than approximate.
+Cases hand on to each other rather than each solving the whole cube. Two reasons:
+
+- A piece stuck in its slot the wrong way round does not need its own long algorithm. It needs one
+  general "get it out" step, after which you are in an ordinary case you already know.
+- A stage should show exactly what it achieves and no more. Making the yellow cross does not line
+  the edges up, place the corners or turn them upright — so the yellow-cross demo must not end on
+  a solved cube, or it teaches the wrong lesson.
+
+So nine of the twenty cases end by handing you on, with a **continue with →** link. The whole top
+layer is one clickable chain: dot → L → line → one swap → one corner home → twist → solved. The
+verifier checks each hand-off lands *exactly* on the next case's start position, comparing all 54
+facelets, so the chain is real rather than approximate.
 
 The cube is held **white on the bottom, yellow on top, green facing you** throughout — there is
 no confusing mid-solve flip.
@@ -84,9 +91,14 @@ rather than something hand-typed.
 
 Two fields control that. `alg` is what plays; `setupFrom` is the sequence whose inverse produces
 the start, and defaults to `alg` — which is what makes an ordinary case solve itself. They differ
-only for the six chained cases, where `alg` is a prefix of `setupFrom`: playing the prefix
-necessarily lands on the start position of the case built from the remaining suffix. That is why
-the chain can be checked by comparing facelets rather than trusted.
+for the chained cases, where `alg` is a prefix of `setupFrom`: playing the prefix necessarily
+lands on the start position of the case built from the remaining suffix. That is why the chain
+can be checked by comparing facelets rather than trusted.
+
+The top-layer cases carry the work still outstanding after them in `setupFrom` for exactly this
+reason. Derive every start from a solved cube and every stage ends solved, so stage 4 would
+demonstrate the yellow cross on a cube that also had its edges lined up and its corners placed
+and upright — three later stages' work, presented as if making the cross had done it.
 
 Chunk labels say what a group of moves *does* ("empty the slot", "right-hand insert") rather than
 repeating the notation, which the move tiles underneath already show.
@@ -110,6 +122,8 @@ tools/verify.js     checks all 20 cases: chunk arithmetic, solvability, layer in
 tools/analyze.js    inspects what an algorithm does
 tools/search.js     searches for algorithm variants matching a given case
 tools/cases.js      per-case report used while writing the descriptions
+tools/audit-top.js  exhaustive top-layer audit: shape transitions, permutation
+                    groups, twist counting, stage hand-offs
 tools/mobile-preview.html   the built page side by side at 375px and 320px
 tools/serve.js      static server for previewing (node tools/serve.js, then localhost:5177)
 ```
@@ -117,7 +131,7 @@ tools/serve.js      static server for previewing (node tools/serve.js, then loca
 ## Rebuilding
 
 ```bash
-node tools/smoke.js && node tools/verify.js && node build.js
+node tools/smoke.js && node tools/verify.js && node tools/audit-top.js && node build.js
 ```
 
 `verify.js` fails the build if any case's chunk lengths do not add up to its move count, if
@@ -125,6 +139,14 @@ playing a case does not solve its target pieces, if a chained case does not land
 start position it claims to (or the chain loops), if freeing a piece disturbs a finished layer,
 or if a case's starting position quietly breaks a layer the user is supposed to have already
 finished.
+
+`audit-top.js` asks the harder question `verify.js` cannot: not "is each case self-consistent"
+but "do the cases cover reality, and are the claims in the tips true?" It walks all eight legal
+yellow-edge shapes and both 24-element permutation groups exhaustively, checks the corner-twist
+counting rule against the cube rather than against memory, and asserts that each top-layer stage
+starts from a state its predecessor could actually have produced. It caught a tip that was flatly
+false, and the fact that a wrongly-held cross algorithm cycles dot → L → line → dot forever
+without ever reaching a cross.
 
 ## Known scope of v1
 

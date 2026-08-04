@@ -891,6 +891,17 @@ main {
   const TWIST = "R' D' R D";
   const TWIST2 = TWIST + ' ' + TWIST;
   const TWIST4 = TWIST2 + ' ' + TWIST2;
+  const TWIST_CASE = TWIST2 + ' U2 ' + TWIST4 + ' U2';        // stage 7, case 1
+
+  /* The top layer is taught as a chain. Deriving every start position from a
+     SOLVED cube would make each stage end solved — so the yellow-cross demo
+     would show the cross with its side colours already matched, corners placed
+     and corners upright, which is three later stages' work. Each top-layer
+     case therefore carries the work still outstanding after it, so it starts
+     genuinely unfinished and ends exactly where the next stage begins. */
+  const AFTER_S6 = TWIST_CASE;
+  const AFTER_S5 = CORNER_CYCLE + ' ' + AFTER_S6;
+  const AFTER_S4 = EDGE_CYCLE + ' ' + AFTER_S5;
 
   const rows = [
     {
@@ -1105,39 +1116,41 @@ main {
             {
               id: 'c1',
               title: 'Line',
-              when: 'Two yellow edges make a horizontal LINE across the top, running left to right. This is the last step — one pass finishes the cross.',
+              when: 'Two yellow edges make a horizontal LINE across the top, running left to right. This is the last shape before the cross — one pass finishes it.',
               alg: CROSS,
+              setupFrom: CROSS + ' ' + AFTER_S4,
+              leadsTo: 's5/c1',
               chunks: [
                 { n: 1, label: 'tip the layer forward', text: 'Bring the top layer down into a position where the right-hand trigger can reach it.' },
                 { n: 4, label: 'the trigger — this is what flips the edges', text: 'The trigger. This is what actually flips the two edges over.' },
-                { n: 1, label: 'put the front face back', text: 'Put the front face back. Cross done.' },
+                { n: 1, label: 'put the front face back', text: 'Put the front face back. The cross is made — though its side colours will not line up with the centres yet. That is the next stage.' },
               ],
-              tip: 'Hold the line left-to-right, not up-and-down. Held the wrong way this algorithm undoes your work.',
+              tip: 'Hold the line left-to-right, not up-and-down. Held up-and-down this algorithm takes you backwards, to a dot.',
             },
             {
               id: 'c2',
               title: 'L shape',
               when: 'Two yellow edges form an L in the back-left corner of the top face — yellow at the back and on the left.',
               alg: CROSS,
-              setupFrom: CROSS + ' ' + CROSS,
+              setupFrom: CROSS + ' ' + CROSS + ' ' + AFTER_S4,
               leadsTo: 's4/c1',
               chunks: [
                 { n: 6, label: 'one pass of the cross algorithm', text: 'Held with the L pointing back-and-left, a single pass turns it into a horizontal line. Watch the top face, not the sides.' },
               ],
-              tip: 'Hold the L so it points back-and-left, like the corner of a picture frame at the top-left. Any other position and you will get a dot instead.',
+              tip: 'The hold matters more here than anywhere else in the method. Point the L back-and-left, like the corner of a picture frame at the top-left. Of the three wrong holds, two leave the L exactly as it was — you can repeat the algorithm forever and nothing changes — and the third turns it into an up-and-down line, which is the way back to a dot.',
             },
             {
               id: 'c3',
               title: 'Dot',
               when: 'Only the yellow centre is showing. No yellow edges on top at all.',
               alg: CROSS + ' U2',
-              setupFrom: CROSS + ' U2 ' + CROSS + ' ' + CROSS,
+              setupFrom: CROSS + ' U2 ' + CROSS + ' ' + CROSS + ' ' + AFTER_S4,
               leadsTo: 's4/c2',
               chunks: [
                 { n: 6, label: 'one pass of the cross algorithm', text: 'From a dot, one pass always gives you an L — here it lands pointing front-and-right.' },
                 { n: 1, label: 're-aim the L to the back-left', text: 'Turn the top half a turn so the L points back-and-left, which is how the L case needs it held. On a real cube you would simply turn the whole cube instead — this tutorial keeps the camera still, so the turn is explicit.' },
               ],
-              tip: 'A dot is never a special case. It is just two passes further out than a line, and one pass gets you to the next shape along.',
+              tip: 'A dot is never a special case — it is just two shapes further out than a line. But you must re-aim between passes: run the algorithm three times without re-holding and a dot goes dot → L → line → dot, round and round, never reaching the cross.',
             },
           ],
         },
@@ -1156,6 +1169,8 @@ main {
               title: 'One swap needed',
               when: 'Two edges are already correct (here the back and right ones). The front and left edges need to trade places.',
               alg: EDGE_CYCLE,
+              setupFrom: AFTER_S4,
+              leadsTo: 's6/c1',
               chunks: [
                 { n: 4, label: 'first half', text: 'The top face will look scrambled during this — the cross comes back, trust it.' },
                 { n: 3, label: 'second half — the two edges trade places', text: 'This is the part that puts the two edges down in each other\'s places.' },
@@ -1168,7 +1183,7 @@ main {
               title: 'Two swaps needed',
               when: 'No edge is in the right place. Front and right need to trade, and so do back and left.',
               alg: EDGE_CYCLE + ' U2',
-              setupFrom: EDGE_CYCLE + ' U2 ' + EDGE_CYCLE,
+              setupFrom: EDGE_CYCLE + ' U2 ' + AFTER_S4,
               leadsTo: 's5/c1',
               chunks: [
                 { n: 8, label: 'one pass of the edge sequence', text: 'Run it once from anywhere. It cannot fix everything in one go, but it always leaves you with a single pair to swap.' },
@@ -1191,20 +1206,22 @@ main {
             {
               id: 'c1',
               title: 'One corner already home',
-              when: 'The front-right corner is in the correct position. The other three need to cycle round.',
+              when: 'The front-right corner is already in the right place — note that it is still twisted, and that does not matter here. The other three need to cycle round.',
               alg: CORNER_CYCLE,
+              setupFrom: AFTER_S5,
+              leadsTo: 's7/c1',
               chunks: [
                 { n: 4, label: 'two corners dip into the bottom layer', text: 'Two of the corners get parked in the BOTTOM layer for a moment — that is not a mistake, it is how they swap past each other.' },
-                { n: 4, label: 'and come back up one place round', text: 'The same four moves backwards, which lifts them out of the bottom again and sets everything down one position round.' },
+                { n: 4, label: 'and come back up one place round', text: 'The same four moves backwards, which lifts them out of the bottom again and sets everything down one position round. Every corner is now in its right place — and every one of them is still twisted. That is the next stage, and the last.' },
               ],
-              tip: 'A corner is "in the right place" if its three colours match the three faces it is touching, in any order. It does not have to be the right way up.',
+              tip: 'A corner is "in the right place" if its three colours match the three faces it is touching, in any order. It does not have to be the right way up — and at this stage it usually is not.',
             },
             {
               id: 'c2',
               title: 'Cycling the other way',
-              when: 'The front-right corner is home again, but the other three need to go round the opposite way.',
+              when: 'The front-right corner is in the right place again, but the other three need to go round the opposite way.',
               alg: CORNER_CYCLE,
-              setupFrom: CORNER_CYCLE + ' ' + CORNER_CYCLE,
+              setupFrom: CORNER_CYCLE + ' ' + AFTER_S5,
               leadsTo: 's6/c1',
               chunks: [
                 { n: 8, label: 'one pass of the corner cycle', text: 'One pass sends the three loose corners round. They are not home yet — but they are now one pass away, cycling the ordinary way.' },
@@ -1227,7 +1244,7 @@ main {
               id: 'c1',
               title: 'Two corners to twist',
               when: 'Two corners are twisted. The front-right one has yellow on its RIGHT face; the back-left one has yellow on its BACK face. The other two are already upright.',
-              alg: TWIST2 + ' U2 ' + TWIST4 + ' U2',
+              alg: TWIST_CASE,
               chunks: [
                 { n: 8, label: 'two rounds of the trigger', text: 'Yellow on the right face takes two rounds of the trigger. The bottom layer will look destroyed — it is not, and it comes back.' },
                 { n: 1, label: 'bring the next corner to the front-right', text: 'Turn ONLY the top layer to bring the next unfinished corner round to the front-right. The corner you just fixed rides along and stays fixed.' },
