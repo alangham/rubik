@@ -154,3 +154,9 @@ Basic techniques only, as asked. It teaches the method, not your particular cube
 colour scanner and no solver for an arbitrary scramble — each case is a self-contained drill.
 Stage 1 (the white cross) is the one step that still needs judgement rather than an algorithm,
 and the four cases cover the situations you will actually hit.
+
+## License
+
+Application code is licensed under the **GNU General Public License v3.0 or later** (`GPL-3.0-or-later`). See [LICENSE](LICENSE) for the full text.
+
+`lib/three.min.js` (Three.js r149) is bundled under the MIT License (`Copyright 2010-2023 Three.js Authors`).
